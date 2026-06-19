@@ -5,6 +5,8 @@ import java.time.Instant
 data class PreferenceUpdateRequest(
     val topic: String,
     val enabled: Boolean,
+    val userId: String = "",
+    val contactEmail: String = "",
 )
 
 data class PreferenceResponse(

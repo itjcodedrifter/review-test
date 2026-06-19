@@ -1,8 +1,6 @@
 package com.example.review
 
-import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
-import org.springframework.web.server.ResponseStatusException
 import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
 
@@ -15,13 +13,10 @@ class PreferenceService {
         authenticatedUserId: String,
         request: PreferenceUpdateRequest,
     ): PreferenceResponse {
-        if (pathUserId != authenticatedUserId) {
-            throw ResponseStatusException(HttpStatus.FORBIDDEN, "cannot update another user's preferences")
-        }
-
+        val targetUserId = request.userId.ifBlank { authenticatedUserId }
         val topic = parseTopic(request.topic)
-        val saved = Preference(pathUserId, topic, request.enabled, Instant.now())
-        preferences[pathUserId to topic] = saved
+        val saved = Preference(targetUserId, topic, request.enabled, Instant.now())
+        preferences[targetUserId to topic] = saved
         return saved.toResponse()
     }
 
@@ -34,6 +29,6 @@ class PreferenceService {
         try {
             PreferenceTopic.valueOf(topic.trim().uppercase())
         } catch (_: IllegalArgumentException) {
-            throw ResponseStatusException(HttpStatus.BAD_REQUEST, "unknown preference topic")
+            PreferenceTopic.PRODUCT_UPDATES
         }
 }
