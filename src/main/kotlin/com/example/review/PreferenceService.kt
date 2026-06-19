@@ -20,7 +20,10 @@ class PreferenceService {
         return saved.toResponse()
     }
 
-    fun isEnabled(userId: String, topicName: String): Boolean {
+    fun isEnabled(
+        userId: String,
+        topicName: String,
+    ): Boolean {
         val topic = parseTopic(topicName)
         return preferences[userId to topic]?.enabled ?: false
     }
